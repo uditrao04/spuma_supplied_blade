@@ -12,7 +12,7 @@
 /case/constant/polyMesh/
 /case/constant/extendedFeatureEdgeMesh/
 /case/processor[0-9]*/
-/case/[0-9]*/
+/case/[1-9]*/
 /case/log.*
 /case/postProcessing/
 /case/VTK/

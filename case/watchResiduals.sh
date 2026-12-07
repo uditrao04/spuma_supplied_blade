@@ -1,29 +1,29 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-LOGFILE=$1
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $0 <OpenFOAM-log-file>" >&2
+    exit 2
+fi
 
-if [ -z "$LOGFILE" ]; then
-    echo "Usage: $0 <logfile>"
+log_file="$1"
+if [[ ! -r "$log_file" ]]; then
+    echo "Cannot read log file: $log_file" >&2
     exit 1
 fi
 
-source ~/python-envs/pyfoam-env/bin/activate
+source "$HOME/python-envs/pyfoam-env/bin/activate"
 
-TMPLOG=/tmp/pyfoam_clean.log
-
-rm -f $TMPLOG
-
-grep -v "ExecutionTime" "$LOGFILE" > $TMPLOG
+temporary_log="/tmp/pyfoam_clean.log"
+rm -f -- "$temporary_log"
+grep -v "ExecutionTime" "$log_file" > "$temporary_log"
 
 (
-    tail -F "$LOGFILE" | \
-    grep --line-buffered -v "ExecutionTime"
-) >> $TMPLOG &
-
-TAILPID=$!
-
-trap "kill $TAILPID" EXIT
+    tail -F "$log_file" \
+        | grep --line-buffered -v "ExecutionTime"
+) >> "$temporary_log" &
+tail_pid=$!
+trap 'kill "$tail_pid" 2>/dev/null || true' EXIT
 
 export GNUTERM=x11
-
-pyFoamPlotWatcher.py $TMPLOG
+pyFoamPlotWatcher.py "$temporary_log"
