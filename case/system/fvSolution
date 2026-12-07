@@ -1,0 +1,71 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \    /   O peration     | Version:  v2412                                 |
+|   \  /    A nd           | Website:  www.openfoam.com                      |
+|    \/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// ************************************************************************* //
+// SIMPLE controls and linear-solver tolerances shared by all mesh levels.
+solvers
+{
+    p
+    {
+        solver              GAMG;
+        tolerance           1e-7;
+        relTol              0.05;
+        smoother            twoStageGaussSeidel;
+    }
+
+    U
+    {
+        solver              smoothSolver;
+        smoother            twoStageSymGaussSeidel;
+        tolerance           1e-8;
+        relTol              0.1;
+    }
+
+    "(k|omega)"
+    {
+        solver              smoothSolver;
+        smoother            twoStageSymGaussSeidel;
+        tolerance           1e-8;
+        relTol              0.1;
+    }
+}
+
+SIMPLE
+{
+    nNonOrthogonalCorrectors 1;
+    consistent          yes;
+
+    residualControl
+    {
+        p                   1e-4;
+        U                   1e-5;
+        k                   1e-5;
+        omega               1e-5;
+    }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p                   0.3;
+    }
+
+    equations
+    {
+        U                   0.7;
+        k                   0.7;
+        omega               0.7;
+    }
+}
