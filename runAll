@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+MESH_CORES="${MESH_CORES:-8}"
+SPUMA_POOL_GB="${SPUMA_POOL_GB:-4}"
+export MESH_CORES SPUMA_POOL_GB
+
+if ! command -v blockMesh >/dev/null 2>&1; then
+    echo "Load the CPU OpenFOAM environment before running runAll." >&2
+    exit 127
+fi
+
+case_names=(
+    case
+    case_chord110_twist_plus2
+    case_chord090_twist_minus2
+)
+
+for case_name in "${case_names[@]}"; do
+    case_dir="$PROJECT_DIR/$case_name"
+    if [[ ! -x "$case_dir/Allrun" ]]; then
+        echo "Missing executable case runner: $case_dir/Allrun" >&2
+        exit 1
+    fi
+
+    echo "===== Starting $case_name ====="
+    (cd "$case_dir" && ./Allrun)
+    echo "===== Finished $case_name ====="
+done
+
+echo "All three cases completed successfully."

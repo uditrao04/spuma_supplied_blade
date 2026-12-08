@@ -1,19 +1,20 @@
-# Keep this project scoped to the baseline case and supplied-file generator.
-/case_chord110_twist_plus2/
-/case_chord090_twist_minus2/
-/AllrunQueue
+# Generated pressure exports are local analysis products.
 /extract_blade_pressure.py
 /pressure_exports/
 
-# Generated geometry, meshes, solver times, logs, and post-processing.
+# Ignore deprecated queue helper if it remains in the working folder.
+/AllrunQueue
+
+# Generated geometry, meshes, solver times, logs, and post-processing for all cases.
 /designs/
-/case/constant/triSurface/*.stl
-/case/constant/triSurface/*.eMesh
-/case/constant/polyMesh/
-/case/constant/extendedFeatureEdgeMesh/
-/case/processor[0-9]*/
-/case/[1-9]*/
-/case/log.*
-/case/postProcessing/
-/case/VTK/
-/case/a.foam
+/**/constant/triSurface/*.stl
+/**/constant/triSurface/*.eMesh
+/**/constant/polyMesh/
+/**/constant/extendedFeatureEdgeMesh/
+/**/processor[0-9]*/
+/**/[1-9]*/
+/**/log.*
+/**/postProcessing/
+/**/VTK/
+/**/*.foam
+/**/a.foam

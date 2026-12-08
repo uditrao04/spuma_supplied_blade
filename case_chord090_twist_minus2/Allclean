@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CASE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$CASE"
+
+# Remove generated time directories, keeping the initial condition at time 0.
+find . -mindepth 1 -maxdepth 1 -type d -regextype posix-extended \
+    -regex './[0-9]+([.][0-9]+)?' ! -name 0 -exec rm -rf -- {} +
+
+# Remove generated mesh, decomposition, surface features, and post-processing.
+rm -rf -- \
+    constant/polyMesh \
+    constant/extendedFeatureEdgeMesh \
+    constant/triSurface/blade.stl \
+    constant/triSurface/blade.eMesh \
+    postProcessing \
+    VTK
+find . -mindepth 1 -maxdepth 1 -type d -name 'processor[0-9]*' -exec rm -rf -- {} +
+
+# Remove run logs and the ParaView case marker.
+rm -f -- log.* a.foam
+
+echo "Cleaned generated mesh and run results. Kept 0/, constant properties, system/, and source files."

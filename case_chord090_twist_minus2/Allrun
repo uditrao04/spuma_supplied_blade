@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CASE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd -- "$CASE_DIR/.." && pwd)"
+cd "$CASE_DIR"
+
+MESH_CORES="${MESH_CORES:-8}"
+SPUMA_POOL_GB="${SPUMA_POOL_GB:-4}"
+SPUMA_BASHRC="${SPUMA_BASHRC:-$HOME/spuma/etc/bashrc}"
+export SPUMA_POOL_GB SPUMA_BASHRC
+
+required_commands=(
+    python3 blockMesh surfaceFeatureExtract decomposePar snappyHexMesh
+    reconstructParMesh checkMesh mpirun tee
+)
+
+for command_name in "${required_commands[@]}"; do
+    if ! command -v "$command_name" >/dev/null 2>&1; then
+        echo "Required command not found: $command_name" >&2
+        echo "Load the CPU OpenFOAM environment before running Allrun." >&2
+        exit 127
+    fi
+done
+
+if [[ ! "$MESH_CORES" =~ ^[1-9][0-9]*$ ]]; then
+    echo "MESH_CORES must be a positive integer." >&2
+    exit 2
+fi
+
+if [[ ! "$SPUMA_POOL_GB" =~ ^[1-9][0-9]*(\.[0-9]+)?$ ]]; then
+    echo "SPUMA_POOL_GB must be a positive number of GB." >&2
+    exit 2
+fi
+
+if ! grep -Eq "^[[:space:]]*numberOfSubdomains[[:space:]]+${MESH_CORES};" \
+    system/decomposeParDict; then
+    echo "MESH_CORES must match numberOfSubdomains in system/decomposeParDict." >&2
+    exit 2
+fi
+
+# Generate the blade STL from the supplied station table.
+if [[ -f bladeParameters.txt ]]; then
+    read -r -a blade_parameters < bladeParameters.txt
+    if [[ "${#blade_parameters[@]}" -ne 6 ]]; then
+        echo "bladeParameters.txt must contain six numbers." >&2
+        exit 2
+    fi
+
+    python3 "$PROJECT_DIR/generate_supplied_blade.py" \
+        --parameters "${blade_parameters[@]}" \
+        --output "$CASE_DIR/constant/triSurface/blade.stl"
+else
+    python3 "$PROJECT_DIR/generate_supplied_blade.py" --samples 0
+fi
+
+# Prepare the mesh with CPU OpenFOAM tools.
+blockMesh | tee log.blockMesh
+surfaceFeatureExtract | tee log.surfaceFeatureExtract
+decomposePar -force | tee log.decomposePar
+mpirun -np "$MESH_CORES" snappyHexMesh -parallel -overwrite 2>&1 \
+    | tee log.snappyHexMesh
+reconstructParMesh -constant | tee log.reconstructParMesh
+checkMesh -constant | tee log.checkMesh
+
+# Load SPUMA only for the main solver.
+if [[ ! -r "$SPUMA_BASHRC" ]]; then
+    echo "Cannot read SPUMA setup file: $SPUMA_BASHRC" >&2
+    exit 1
+fi
+
+bash -c '
+    source "$SPUMA_BASHRC" || exit
+    command -v simpleFoam >/dev/null 2>&1 || exit 127
+    exec simpleFoam -pool fixedSizeMemoryPool -poolSize "$SPUMA_POOL_GB"
+' 2>&1 | tee log.simpleFoam
+
+# Export the blade patch with the inherited CPU OpenFOAM environment.
+foamToVTK -latestTime -patches '(blade)' 2>&1 | tee log.foamToVTK
