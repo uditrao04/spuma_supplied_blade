@@ -1,5 +1,4 @@
 # Generated pressure exports are local analysis products.
-/extract_blade_pressure.py
 /pressure_exports/
 
 # Ignore deprecated queue helper if it remains in the working folder.
