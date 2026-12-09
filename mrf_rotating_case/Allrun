@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CASE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd -- "$CASE_DIR/.." && pwd)"
+cd "$CASE_DIR"
+
+MESH_CORES="${MESH_CORES:-8}"
+SPUMA_POOL_GB="${SPUMA_POOL_GB:-4}"
+SPUMA_BASHRC="${SPUMA_BASHRC:-$HOME/spuma/etc/bashrc}"
+
+required_commands=(python3 blockMesh surfaceFeatureExtract decomposePar snappyHexMesh reconstructParMesh createPatch topoSet checkMesh foamToVTK mpirun tee)
+for command_name in "${required_commands[@]}"; do
+    if ! command -v "$command_name" >/dev/null 2>&1; then
+        echo "Required CPU OpenFOAM command not found: $command_name" >&2
+        echo "Load OpenFOAM v2412 before running Allrun." >&2
+        exit 127
+    fi
+done
+
+if [[ ! "$MESH_CORES" =~ ^[1-9][0-9]*$ ]]; then
+    echo "MESH_CORES must be a positive integer." >&2
+    exit 2
+fi
+if [[ ! "$SPUMA_POOL_GB" =~ ^[1-9][0-9]*(\.[0-9]+)?$ ]]; then
+    echo "SPUMA_POOL_GB must be a positive number of GB." >&2
+    exit 2
+fi
+if ! grep -Eq "^[[:space:]]*numberOfSubdomains[[:space:]]+${MESH_CORES};" system/decomposeParDict; then
+    echo "MESH_CORES must match system/decomposeParDict." >&2
+    exit 2
+fi
+
+# Generate this case's own STL from the same supplied station table and six
+# independent chord/twist controls; do not touch the static case geometry.
+if [[ -f bladeParameters.txt ]]; then
+    read -r -a blade_parameters < bladeParameters.txt
+    if [[ "${#blade_parameters[@]}" -ne 6 ]]; then
+        echo "bladeParameters.txt must contain six numbers." >&2
+        exit 2
+    fi
+    python3 "$PROJECT_DIR/generate_supplied_blade.py" \
+        --parameters "${blade_parameters[@]}" \
+        --output "$CASE_DIR/constant/triSurface/blade.stl"
+else
+    python3 "$PROJECT_DIR/generate_supplied_blade.py" \
+        --parameters 1 1 1 0 0 0 \
+        --output "$CASE_DIR/constant/triSurface/blade.stl"
+fi
+
+# CPU-only meshing and zone creation.
+run_cpu()
+{
+    local command_name="$1"
+    shift
+    "$command_name" "$@" 2>&1 | tee "log.${command_name}"
+    local command_status=${PIPESTATUS[0]}
+    if (( command_status != 0 )); then
+        echo "OpenFOAM command failed: $command_name" >&2
+        exit "$command_status"
+    fi
+}
+
+run_cpu blockMesh
+run_cpu surfaceFeatureExtract
+run_cpu decomposePar -force -no-fields
+mpirun -np "$MESH_CORES" snappyHexMesh -parallel -overwrite 2>&1 | tee log.snappyHexMesh
+if (( PIPESTATUS[0] != 0 )); then
+    echo "OpenFOAM command failed: snappyHexMesh" >&2
+    exit 1
+fi
+run_cpu reconstructParMesh -constant
+run_cpu createPatch -overwrite
+run_cpu topoSet
+run_cpu checkMesh -constant
+
+if [[ ! -r "$SPUMA_BASHRC" ]]; then
+    echo "Cannot read SPUMA setup file: $SPUMA_BASHRC" >&2
+    exit 1
+fi
+
+# SPUMA is loaded only inside the solver subprocess; all commands above ran on CPU.
+bash -c '
+    source "$1" || exit
+    command -v simpleFoam >/dev/null 2>&1 || exit 127
+    exec simpleFoam -pool fixedSizeMemoryPool -poolSize "$2"
+' _ "$SPUMA_BASHRC" "$SPUMA_POOL_GB" 2>&1 | tee log.simpleFoam
+if (( PIPESTATUS[0] != 0 )); then
+    echo "SPUMA simpleFoam run failed." >&2
+    exit 1
+fi
+
+run_cpu foamToVTK -latestTime -patches '(blade)'

@@ -1,0 +1,112 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \      /  F ield          | OpenFOAM: The Open Source CFD Toolbox           |
+| \    /   O peration       | Version:  v2412                                 |
+| \\  /    A nd             | Website:  www.openfoam.com                      |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object blockMeshDict;
+}
+scale 1;
+
+// Two matching 60-degree blocks fill a 120-degree sector around the +Y rotor axis,
+// centered on +Z where the blade span (z = 1.5..63 m) is located.
+vertices
+(
+    (-0.866025403784 -90 0.5)   // 0 inner/lower/inlet (-60 deg from +Z)
+    (-155.884572681 -90 90)     // 1 outer/lower/inlet (-60 deg from +Z)
+    (0 -90 180)                 // 2 outer/centre/inlet (0 deg, +Z)
+    (0 -90 1)                   // 3 inner/centre/inlet (0 deg, +Z)
+    (0.866025403784 -90 0.5)    // 4 inner/upper/inlet (+60 deg from +Z)
+    (155.884572681 -90 90)      // 5 outer/upper/inlet (+60 deg from +Z)
+    (-0.866025403784 240 0.5)   // 6 inner/lower/outlet (-60 deg from +Z)
+    (-155.884572681 240 90)     // 7 outer/lower/outlet (-60 deg from +Z)
+    (0 240 180)                 // 8 outer/centre/outlet (0 deg, +Z)
+    (0 240 1)                   // 9 inner/centre/outlet (0 deg, +Z)
+    (0.866025403784 240 0.5)    // 10 inner/upper/outlet (+60 deg from +Z)
+    (155.884572681 240 90)      // 11 outer/upper/outlet (+60 deg from +Z)
+);
+
+blocks
+(
+    hex (0 1 2 3 6 7 8 9) (96 10 100)
+    simpleGrading
+    (
+        (
+            (0.35754 0.66667 1)
+            (0.64246 0.33333 6)
+        )
+        1
+        (
+            (0.24242 0.24 0.15)
+            (0.06061 0.20 1)
+            (0.69697 0.56 8)
+        )
+    )
+    hex (3 2 5 4 9 8 11 10) (96 10 100)
+    simpleGrading
+    (
+        (
+            (0.35754 0.66667 1)
+            (0.64246 0.33333 6)
+        )
+        1
+        (
+            (0.24242 0.24 0.15)
+            (0.06061 0.20 1)
+            (0.69697 0.56 8)
+        )
+    )
+);
+
+edges
+(
+    arc 0 3 (-0.5 -90 0.866025403784)
+    arc 3 4 (0.5 -90 0.866025403784)
+    arc 1 2 (-90 -90 155.884572681)
+    arc 2 5 (90 -90 155.884572681)
+    arc 6 9 (-0.5 240 0.866025403784)
+    arc 9 10 (0.5 240 0.866025403784)
+    arc 7 8 (-90 240 155.884572681)
+    arc 8 11 (90 240 155.884572681)
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces ((0 3 2 1) (3 4 5 2));
+    }
+    outlet
+    {
+        type patch;
+        faces ((6 7 8 9) (9 8 11 10));
+    }
+    farfield
+    {
+        type wall;
+        faces ((1 2 8 7) (2 5 11 8));
+    }
+    hub
+    {
+        type wall;
+        faces ((0 6 9 3) (3 9 10 4));
+    }
+    periodicLowerPatch
+    {
+        type patch;
+        faces ((0 1 7 6));
+    }
+    periodicUpperPatch
+    {
+        type patch;
+        faces ((4 10 11 5));
+    }
+);
+
+mergePatchPairs ();

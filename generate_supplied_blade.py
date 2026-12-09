@@ -131,12 +131,12 @@ def sections(parameters):
         twist = math.radians(base_twist + twist_offset)
 
         if thickness_ratio >= 0.95:
-            # Circular root ring, clockwise to match the section perimeter.
+            # Circular root ring, counter-clockwise from trailing edge (+X rotated by twist).
             start_angle = twist
             ring = [
                 (
-                    chord * 0.5 * math.cos(start_angle - 2.0 * math.pi * j / SECTION_POINT_COUNT),
-                    chord * 0.5 * math.sin(start_angle - 2.0 * math.pi * j / SECTION_POINT_COUNT),
+                    chord * 0.5 * math.cos(start_angle + 2.0 * math.pi * j / SECTION_POINT_COUNT),
+                    chord * 0.5 * math.sin(start_angle + 2.0 * math.pi * j / SECTION_POINT_COUNT),
                     radius,
                 )
                 for j in range(SECTION_POINT_COUNT)
@@ -176,6 +176,8 @@ def sections(parameters):
         ]
 
         # Leading edge is at -0.35 chord and trailing edge at +0.65 chord.
+        # Walk counter-clockwise (TE -> upper -> LE -> lower) to match the root collar
+        # and keep outward STL normals.
         x_coordinates = [(x - 0.35) * chord for x in x_samples]
         upper_y = [
             camber_line[i] * chord + half_thickness[i]
@@ -189,9 +191,6 @@ def sections(parameters):
         perimeter_x = list(reversed(x_coordinates)) + x_coordinates[1:-1]
         perimeter_y = list(reversed(upper_y)) + lower_y[1:-1]
 
-        # Reverse the ring after mirroring x so all spanwise rings have
-        # consistent winding and align with the circular root collar.
-        perimeter = zip(perimeter_x[::-1], perimeter_y[::-1])
         cos_twist = math.cos(twist)
         sin_twist = math.sin(twist)
         ring = [
@@ -200,7 +199,7 @@ def sections(parameters):
                 x * sin_twist + y * cos_twist,
                 radius,
             )
-            for x, y in perimeter
+            for x, y in zip(perimeter_x, perimeter_y)
         ]
         sections_out.append(ring)
 
@@ -212,6 +211,8 @@ def write_stl(rings, output_path, label):
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     points_per_ring = len(rings[0])
+    if any(len(ring) != points_per_ring for ring in rings):
+        raise ValueError("All blade section rings must have the same point count")
     triangle_count = 2 * (len(rings) - 1) * points_per_ring + 2 * points_per_ring
 
     with output_path.open("wb") as stl_file:
