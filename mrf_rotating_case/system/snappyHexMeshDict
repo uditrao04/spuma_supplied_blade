@@ -44,7 +44,7 @@ castellatedMeshControls
     {
         blade
         {
-            level (5 6);
+            level (4 5);
             patchInfo { type wall; }
         }
     }
@@ -80,7 +80,7 @@ addLayersControls
     {
         blade
         {
-            nSurfaceLayers 2;
+            nSurfaceLayers 1;
         }
     }
     expansionRatio 1.2;
@@ -88,7 +88,7 @@ addLayersControls
     minThickness 0.05;
     nGrow 0;
     featureAngle 60;
-    nRelaxIter 3;
+    nRelaxIter 5;
     nSmoothSurfaceNormals 1;
     nSmoothNormals 3;
     nSmoothThickness 10;
@@ -96,7 +96,7 @@ addLayersControls
     maxThicknessToMedialRatio 0.3;
     minMedialAxisAngle 90;
     nBufferCellsNoExtrude 1;
-    nLayerIter 30;
+    nLayerIter 50;
 }
 
 meshQualityControls

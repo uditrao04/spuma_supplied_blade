@@ -80,7 +80,7 @@ if [[ ! -r "$SPUMA_BASHRC" ]]; then
 fi
 
 # SPUMA is loaded only inside the solver subprocess; all commands above ran on CPU.
-bash -c '
+stdbuf -o0 -e0 bash -c '
     source "$1" || exit
     command -v simpleFoam >/dev/null 2>&1 || exit 127
     exec simpleFoam -pool fixedSizeMemoryPool -poolSize "$2"

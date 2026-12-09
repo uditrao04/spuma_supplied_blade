@@ -18,7 +18,7 @@ MRF1
 {
     cellZone            rotatingZone;
     active              yes;
-    nonRotatingPatches  (inlet outlet farfield hub periodicLower periodicUpper);
+    nonRotatingPatches  (inlet outlet farfield hub);
     origin              (0 0 0);
     axis                (0 1 0);
     omega               -1.267109;
