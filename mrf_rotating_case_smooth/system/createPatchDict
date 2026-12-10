@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      createPatchDict;
+}
+
+pointSync false;
+
+patches
+(
+    {
+        name periodicLower;
+        patchInfo
+        {
+            type cyclicAMI;
+            neighbourPatch periodicUpper;
+            transform rotational;
+            rotationAxis (0 1 0);
+            rotationCentre (0 0 0);
+            matchTolerance 0.01;
+        }
+        constructFrom patches;
+        patches (periodicLowerPatch);
+    }
+    {
+        name periodicUpper;
+        patchInfo
+        {
+            type cyclicAMI;
+            neighbourPatch periodicLower;
+            transform rotational;
+            rotationAxis (0 1 0);
+            rotationCentre (0 0 0);
+            matchTolerance 0.01;
+        }
+        constructFrom patches;
+        patches (periodicUpperPatch);
+    }
+);

@@ -9,39 +9,53 @@ OMEGA_REF=1.267109
 
 compute_mrf_cp() {
     local case_dir="$1"
-    local moment_file="$case_dir/postProcessing/bladeForces/0/moment.dat"
+    local case_label
+    case_label="$(basename "$case_dir")"
+    local forces_root="$case_dir/postProcessing/bladeForces"
+    local latest_dir=""
+    if [[ -d "$forces_root" ]]; then
+        latest_dir=$(find "$forces_root" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+    fi
+    local moment_file="${latest_dir:+$latest_dir/moment.dat}"
+    local force_file="${latest_dir:+$latest_dir/force.dat}"
     local mrf_file="$case_dir/constant/MRFProperties"
     local u_file="$case_dir/0/U"
 
-    if [[ ! -f "$moment_file" ]]; then
-        echo "[mrf_rotating_case] Missing: $moment_file"
+    if [[ -z "$moment_file" || ! -f "$moment_file" ]]; then
+        echo "[$case_label] Missing: $forces_root/*/moment.dat"
         return 0
     fi
 
-    local omega u_inf
+    local omega u_inf fy_1blade
     omega=$(awk '/^[[:space:]]*omega[[:space:]]+/ { gsub(/;/, "", $2); print $2; exit }' "$mrf_file")
-    u_inf=$(awk '/internalField[[:space:]]+uniform/ { gsub(/[();]/, "", $4); print $4; exit }' "$u_file")
+    u_inf=$(awk '/internalField[[:space:]]+uniform/ { gsub(/[();]/, "", $4); v = ($4 < 0) ? -$4 : $4; print v; exit }' "$u_file")
+    fy_1blade=0
+    if [[ -f "$force_file" ]]; then
+        fy_1blade=$(awk '!/^[[:space:]]*#/ && NF >= 4 { fy = $3 } END { if (fy != "") print fy; else print 0 }' "$force_file")
+    fi
     omega="${omega:--1.267109}"
     u_inf="${u_inf:-11.4}"
 
-    awk -v rho="$RHO" -v r="$RADIUS" -v omega="$omega" -v u="$u_inf" '
+    awk -v name="$case_label" -v rho="$RHO" -v r="$RADIUS" -v omega="$omega" -v u="$u_inf" -v fy="$fy_1blade" '
         !/^[[:space:]]*#/ && NF >= 4 {
             t = $1; mx = $2; my = $3; mz = $4
         }
         END {
             if (t == "") {
-                print "[mrf_rotating_case] No data rows in moment.dat"
+                print "[" name "] No data rows in moment.dat"
                 exit 0
             }
             pi = atan2(0, -1)
             area = pi * r * r
             p_avail = 0.5 * rho * area * u * u * u
             p_rotor = 3.0 * my * omega
+            q_rotor = 3.0 * ((my < 0) ? -my : my)
+            t_rotor = 3.0 * ((fy < 0) ? -fy : fy)
             cp = p_rotor / p_avail
-            printf "[mrf_rotating_case] t=%g  omega=%.6f rad/s  U=%.2f m/s  My=%.3e N.m  P_rotor=%.4f MW  P_avail=%.4f MW  Cp=%.5f\n",
-                t, omega, u, my, p_rotor / 1e6, p_avail / 1e6, cp
+            printf "[%s] t=%g  omega=%.6f rad/s  U=%.2f m/s  My=%.3e N.m  T=%.1f kN  Q=%.3f MN.m  P=%.4f MW  Cp=%.5f\n",
+                name, t, omega, u, my, t_rotor / 1e3, q_rotor / 1e6, p_rotor / 1e6, cp
             if (cp < 0) {
-                print "  Note: Cp < 0 indicates moment.dat is from a run with opposite omega or pre-fix blade orientation."
+                print "  Note: Cp < 0 indicates My opposes omega (stall/upwind diffusion or pre-fix orientation)."
             }
         }
     ' "$moment_file"
@@ -84,6 +98,9 @@ compute_static_pseudo_cp() {
 }
 
 compute_mrf_cp "$PROJECT_DIR/mrf_rotating_case"
+if [[ -d "$PROJECT_DIR/mrf_rotating_case_smooth" ]]; then
+    compute_mrf_cp "$PROJECT_DIR/mrf_rotating_case_smooth"
+fi
 for static_case in case case_chord110_twist_plus2 case_chord090_twist_minus2; do
     if [[ -d "$PROJECT_DIR/$static_case" ]]; then
         compute_static_pseudo_cp "$static_case"
