@@ -91,3 +91,6 @@
 - **`view_blade_diagnosis.py`** & **`a.foam`**: Added a ParaView Python script (`pf5 --script=view_blade_diagnosis.py`) that loads `a.foam` at the latest timestep, extracts the 3D `blade` surface colored by `p`, adds spanwise `Z`-slices at `z = 10.5, 20.3, 35.0, 50.0 m` colored by `|U|`, and displays an on-screen summary of the measured twist/camber geometry.
 - **`view_diagnosis.sh`**: Added launcher calling `/opt/paraview-5.13.1-MPI/bin/paraview --script=view_blade_diagnosis.py` directly (since `pf5` passes `a.foam` as a positional argument, which conflicts with `--script`).
 - **`view_blade_diagnosis.py`**: Added `Wake_Region (y<=25m)` → `Q_Gradient` (`ComputeQCriterion=1`) → `Q_PointData` → `Q_Criterion (Q=0.05)` contour colored by `|U|`.
+
+### Update: Official OpenFOAM Tutorial Formatting
+- Reformatted all files in `0/` (`U`, `p`, `k`, `omega`, `nut`), `constant/` (`MRFProperties`, `transportProperties`, `turbulenceProperties`), and `system/` (`blockMeshDict`, `controlDict`, `createPatchDict`, `decomposeParDict`, `fvOptions`, `fvSchemes`, `fvSolution`, `meshQualityDict`, `snappyHexMeshDict`, `surfaceFeatureExtractDict`, `topoSetDict`) to standard OpenFOAM v2412 tutorial layout (`// * * *` divider, column-aligned multi-line blocks, `// ***` footer) with no functional changes.

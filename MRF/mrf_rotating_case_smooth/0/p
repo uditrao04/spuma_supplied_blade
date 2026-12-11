@@ -7,20 +7,55 @@
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
-    version 2.0;
-    format ascii;
-    class volScalarField;
-    object p;
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      p;
 }
-dimensions [0 2 -2 0 0 0 0];
-internalField uniform 0;
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0;
+
 boundaryField
 {
-    inlet { type zeroGradient; }
-    outlet { type fixedValue; value uniform 0; }
-    farfield { type zeroGradient; }
-    hub { type zeroGradient; }
-    periodicLower { type cyclicAMI; }
-    periodicUpper { type cyclicAMI; }
-    blade { type zeroGradient; }
+    inlet
+    {
+        type            zeroGradient;
+    }
+
+    outlet
+    {
+        type            fixedValue;
+        value           uniform 0;
+    }
+
+    farfield
+    {
+        type            zeroGradient;
+    }
+
+    hub
+    {
+        type            zeroGradient;
+    }
+
+    periodicLower
+    {
+        type            cyclicAMI;
+    }
+
+    periodicUpper
+    {
+        type            cyclicAMI;
+    }
+
+    blade
+    {
+        type            zeroGradient;
+    }
 }
+
+
+// ************************************************************************* //

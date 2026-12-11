@@ -7,26 +7,69 @@
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
-    version 2.0;
-    format ascii;
-    class dictionary;
-    object fvSolution;
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
 }
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 solvers
 {
-    p { solver GAMG; tolerance 1e-7; relTol 0.05; maxIter 50; smoother twoStageGaussSeidel; }
-    U { solver smoothSolver; smoother twoStageSymGaussSeidel; tolerance 1e-8; relTol 0.1; }
-    "(k|omega)" { solver smoothSolver; smoother twoStageSymGaussSeidel; tolerance 1e-8; relTol 0.1; }
+    p
+    {
+        solver          GAMG;
+        smoother        twoStageGaussSeidel;
+        tolerance       1e-7;
+        relTol          0.05;
+        maxIter         50;
+    }
+
+    U
+    {
+        solver          smoothSolver;
+        smoother        twoStageSymGaussSeidel;
+        tolerance       1e-8;
+        relTol          0.1;
+    }
+
+    "(k|omega)"
+    {
+        solver          smoothSolver;
+        smoother        twoStageSymGaussSeidel;
+        tolerance       1e-8;
+        relTol          0.1;
+    }
 }
+
 SIMPLE
 {
     nNonOrthogonalCorrectors 0;
-    consistent no;
-    residualControl { p 1e-4; U 1e-5; k 1e-5; omega 1e-5; }
+    consistent      no;
+
+    residualControl
+    {
+        p               1e-4;
+        U               1e-5;
+        k               1e-5;
+        omega           1e-5;
+    }
 }
+
 relaxationFactors
 {
-    fields { p 0.1; }
-    equations { U 0.25; k 0.25; omega 0.25; }
+    fields
+    {
+        p               0.1;
+    }
+
+    equations
+    {
+        U               0.25;
+        k               0.25;
+        omega           0.25;
+    }
 }
+
+
+// ************************************************************************* //

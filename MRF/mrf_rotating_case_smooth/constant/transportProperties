@@ -1,8 +1,9 @@
 /*--------------------------------*- C++ -*----------------------------------*\
 | =========                 |                                                 |
-| \      /  F ield          | OpenFOAM: The Open Source CFD Toolbox           |
-|  \    /   O peration      | Version:  v2412                                 |
-|   \/     Manipulation     |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
@@ -11,6 +12,11 @@ FoamFile
     class       dictionary;
     object      transportProperties;
 }
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-transportModel      Newtonian;
-nu                  [0 2 -1 0 0 0 0] 1.4607e-05;
+transportModel  Newtonian;
+
+nu              [0 2 -1 0 0 0 0] 1.4607e-05;
+
+
+// ************************************************************************* //

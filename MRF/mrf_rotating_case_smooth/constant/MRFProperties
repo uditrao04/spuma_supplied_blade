@@ -13,13 +13,27 @@ FoamFile
     location    "constant";
     object      MRFProperties;
 }
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 MRF1
 {
-    cellZone            rotatingZone;
-    active              yes;
-    nonRotatingPatches  (inlet outlet farfield hub periodicLower periodicUpper);
-    origin              (0 0 0);
-    axis                (0 1 0);
-    omega               -1.267109;
+    cellZone        rotatingZone;
+    active          yes;
+
+    nonRotatingPatches
+    (
+        inlet
+        outlet
+        farfield
+        hub
+        periodicLower
+        periodicUpper
+    );
+
+    origin          (0 0 0);
+    axis            (0 1 0);
+    omega           -1.267109;
 }
+
+
+// ************************************************************************* //

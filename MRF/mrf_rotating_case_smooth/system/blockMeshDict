@@ -1,20 +1,21 @@
 /*--------------------------------*- C++ -*----------------------------------*\
 | =========                 |                                                 |
-| \      /  F ield          | OpenFOAM: The Open Source CFD Toolbox           |
-| \    /   O peration       | Version:  v2412                                 |
-| \\  /    A nd             | Website:  www.openfoam.com                      |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
-    version 2.0;
-    format ascii;
-    class dictionary;
-    object blockMeshDict;
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
 }
-scale 1;
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// 120-degree sector compact rotor domain for -Y wind:
-// y=+60 m inlet (~0.95R upstream), y=-130 m outlet (~2.06R downstream wake), 130 m outer radius (~2.06R).
+scale   1;
+
 vertices
 (
     (-1.34233937587 -130 0.775)
@@ -47,6 +48,7 @@ blocks
             (0.26316 0.23077 5)
         )
     )
+
     hex (3 2 5 4 9 8 11 10) (84 10 78)
     simpleGrading
     (
@@ -79,34 +81,66 @@ boundary
 (
     outlet
     {
-        type patch;
-        faces ((0 3 2 1) (3 4 5 2));
+        type            patch;
+        faces
+        (
+            (0 3 2 1)
+            (3 4 5 2)
+        );
     }
+
     inlet
     {
-        type patch;
-        faces ((6 7 8 9) (9 8 11 10));
+        type            patch;
+        faces
+        (
+            (6 7 8 9)
+            (9 8 11 10)
+        );
     }
+
     farfield
     {
-        type patch;
-        faces ((1 2 8 7) (2 5 11 8));
+        type            patch;
+        faces
+        (
+            (1 2 8 7)
+            (2 5 11 8)
+        );
     }
+
     hub
     {
-        type wall;
-        faces ((0 6 9 3) (3 9 10 4));
+        type            wall;
+        faces
+        (
+            (0 6 9 3)
+            (3 9 10 4)
+        );
     }
+
     periodicLowerPatch
     {
-        type patch;
-        faces ((0 1 7 6));
+        type            patch;
+        faces
+        (
+            (0 1 7 6)
+        );
     }
+
     periodicUpperPatch
     {
-        type patch;
-        faces ((4 10 11 5));
+        type            patch;
+        faces
+        (
+            (4 10 11 5)
+        );
     }
 );
 
-mergePatchPairs ();
+mergePatchPairs
+(
+);
+
+
+// ************************************************************************* //

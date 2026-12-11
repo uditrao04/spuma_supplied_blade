@@ -12,37 +12,42 @@ FoamFile
     class       dictionary;
     object      createPatchDict;
 }
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-pointSync false;
+pointSync       false;
 
 patches
 (
     {
-        name periodicLower;
+        name            periodicLower;
         patchInfo
         {
-            type cyclicAMI;
-            neighbourPatch periodicUpper;
-            transform rotational;
-            rotationAxis (0 1 0);
-            rotationCentre (0 0 0);
-            matchTolerance 0.01;
+            type            cyclicAMI;
+            neighbourPatch  periodicUpper;
+            transform       rotational;
+            rotationAxis    (0 1 0);
+            rotationCentre  (0 0 0);
+            matchTolerance  0.01;
         }
-        constructFrom patches;
-        patches (periodicLowerPatch);
+        constructFrom   patches;
+        patches         (periodicLowerPatch);
     }
+
     {
-        name periodicUpper;
+        name            periodicUpper;
         patchInfo
         {
-            type cyclicAMI;
-            neighbourPatch periodicLower;
-            transform rotational;
-            rotationAxis (0 1 0);
-            rotationCentre (0 0 0);
-            matchTolerance 0.01;
+            type            cyclicAMI;
+            neighbourPatch  periodicLower;
+            transform       rotational;
+            rotationAxis    (0 1 0);
+            rotationCentre  (0 0 0);
+            matchTolerance  0.01;
         }
-        constructFrom patches;
-        patches (periodicUpperPatch);
+        constructFrom   patches;
+        patches         (periodicUpperPatch);
     }
 );
+
+
+// ************************************************************************* //

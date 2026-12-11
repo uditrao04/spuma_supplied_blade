@@ -1,8 +1,9 @@
 /*--------------------------------*- C++ -*----------------------------------*\
 | =========                 |                                                 |
-| \      /  F ield          | OpenFOAM: The Open Source CFD Toolbox           |
-|  \    /   O peration      | Version:  v2412                                 |
-|   \/     Manipulation     |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
@@ -11,11 +12,18 @@ FoamFile
     class       dictionary;
     object      turbulenceProperties;
 }
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-simulationType      RAS;
+simulationType  RAS;
+
 RAS
 {
-    RASModel            kOmegaSST;
-    turbulence          on;
-    printCoeffs         on;
+    RASModel        kOmegaSST;
+
+    turbulence      on;
+
+    printCoeffs     on;
 }
+
+
+// ************************************************************************* //

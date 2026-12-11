@@ -7,66 +7,84 @@
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
-    version 2.0;
-    format ascii;
-    class dictionary;
-    object snappyHexMeshDict;
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
 }
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 castellatedMesh true;
-snap true;
-addLayers true;
+snap            true;
+addLayers       true;
 
 geometry
 {
-    blade.stl { type triSurfaceMesh; name blade; scale 1; }
+    blade.stl
+    {
+        type            triSurfaceMesh;
+        name            blade;
+        scale           1;
+    }
+
     rotatingZoneCylinder
     {
-        type searchableCylinder;
-        point1 (0 -130 0);
-        point2 (0 60 0);
-        radius 70;
+        type            searchableCylinder;
+        point1          (0 -130 0);
+        point2          (0 60 0);
+        radius          70;
     }
 }
 
 castellatedMeshControls
 {
-    maxLocalCells 2000000;
-    maxGlobalCells 8000000;
+    maxLocalCells   2000000;
+    maxGlobalCells  8000000;
     minRefinementCells 0;
     maxLoadUnbalance 0.10;
     nCellsBetweenLevels 2;
+
     features
     (
-        { file "blade.eMesh"; level 7; }
+        {
+            file        "blade.eMesh";
+            level       7;
+        }
     );
+
     refinementSurfaces
     {
         blade
         {
-            level (4 5);
-            patchInfo { type wall; }
+            level       (4 5);
+            patchInfo
+            {
+                type    wall;
+            }
         }
     }
+
+    resolveFeatureAngle 60;
+
     refinementRegions
     {
         rotatingZoneCylinder
         {
-            mode inside;
-            levels ((1E15 1));
+            mode        inside;
+            levels      ((1E15 1));
         }
     }
-    resolveFeatureAngle 60;
-    locationInMesh (17.37 -25.43 23.19);
+
+    locationInMesh  (17.37 -25.43 23.19);
     allowFreeStandingZoneFaces true;
 }
 
 snapControls
 {
-    nSmoothPatch 5;
-    tolerance 2.0;
-    nSolveIter 30;
-    nRelaxIter 5;
+    nSmoothPatch    5;
+    tolerance       2.0;
+    nSolveIter      30;
+    nRelaxIter      5;
     nFeatureSnapIter 5;
     implicitFeatureSnap false;
     explicitFeatureSnap true;
@@ -75,7 +93,8 @@ snapControls
 
 addLayersControls
 {
-    relativeSizes true;
+    relativeSizes   true;
+
     layers
     {
         blade
@@ -83,25 +102,29 @@ addLayersControls
             nSurfaceLayers 1;
         }
     }
-    expansionRatio 1.2;
+
+    expansionRatio  1.2;
     finalLayerThickness 0.2;
-    minThickness 0.05;
-    nGrow 0;
-    featureAngle 60;
-    nRelaxIter 5;
+    minThickness    0.05;
+    nGrow           0;
+    featureAngle    60;
+    nRelaxIter      5;
     nSmoothSurfaceNormals 1;
-    nSmoothNormals 3;
+    nSmoothNormals  3;
     nSmoothThickness 10;
     maxFaceThicknessRatio 0.5;
     maxThicknessToMedialRatio 0.3;
     minMedialAxisAngle 90;
     nBufferCellsNoExtrude 1;
-    nLayerIter 50;
+    nLayerIter      50;
 }
 
 meshQualityControls
 {
     #include "meshQualityDict"
 }
-writeFlags ();
-mergeTolerance 1e-6;
+
+mergeTolerance  1e-6;
+
+
+// ************************************************************************* //
