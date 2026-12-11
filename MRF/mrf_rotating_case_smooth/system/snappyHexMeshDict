@@ -57,7 +57,7 @@ castellatedMeshControls
         }
     }
     resolveFeatureAngle 60;
-    locationInMesh (20 -30 20);
+    locationInMesh (17.37 -25.43 23.19);
     allowFreeStandingZoneFaces true;
 }
 

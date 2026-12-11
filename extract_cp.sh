@@ -62,13 +62,19 @@ compute_mrf_cp() {
 }
 
 compute_static_pseudo_cp() {
-    local case_name="$1"
-    local case_dir="$PROJECT_DIR/$case_name"
-    local moment_file="$case_dir/postProcessing/bladeForces/0/moment.dat"
+    local case_dir="$1"
+    local case_name
+    case_name="$(basename "$case_dir")"
+    local forces_root="$case_dir/postProcessing/bladeForces"
+    local latest_dir=""
+    if [[ -d "$forces_root" ]]; then
+        latest_dir=$(find "$forces_root" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+    fi
+    local moment_file="${latest_dir:+$latest_dir/moment.dat}"
     local u_file="$case_dir/0/U"
 
-    if [[ ! -f "$moment_file" ]]; then
-        echo "[$case_name] Missing: $moment_file"
+    if [[ -z "$moment_file" || ! -f "$moment_file" ]]; then
+        echo "[$case_name] Missing: $forces_root/*/moment.dat"
         return 0
     fi
 
@@ -97,12 +103,31 @@ compute_static_pseudo_cp() {
     ' "$moment_file"
 }
 
-compute_mrf_cp "$PROJECT_DIR/mrf_rotating_case"
-if [[ -d "$PROJECT_DIR/mrf_rotating_case_smooth" ]]; then
-    compute_mrf_cp "$PROJECT_DIR/mrf_rotating_case_smooth"
-fi
-for static_case in case case_chord110_twist_plus2 case_chord090_twist_minus2; do
-    if [[ -d "$PROJECT_DIR/$static_case" ]]; then
-        compute_static_pseudo_cp "$static_case"
+process_case() {
+    local case_dir="$1"
+    if [[ -f "$case_dir/constant/MRFProperties" ]]; then
+        compute_mrf_cp "$case_dir"
+    elif [[ -d "$case_dir/postProcessing/bladeForces" ]]; then
+        compute_static_pseudo_cp "$case_dir"
+    else
+        echo "[$(basename "$case_dir")] Skipping: no constant/MRFProperties or postProcessing/bladeForces"
     fi
-done
+}
+
+if (( $# > 0 )); then
+    for target in "$@"; do
+        process_case "$(cd -- "$target" 2>/dev/null && pwd || printf '%s' "$target")"
+    done
+else
+    while IFS= read -r case_dir; do
+        process_case "$case_dir"
+    done < <(
+        find "$PROJECT_DIR" -mindepth 1 -maxdepth 2 -type d \
+            ! -name '.git' ! -name 'graphify-out' ! -name 'processor*' \
+            | sort | while IFS= read -r d; do
+            if [[ -f "$d/constant/MRFProperties" || -d "$d/postProcessing/bladeForces" ]]; then
+                printf '%s\n' "$d"
+            fi
+        done
+    )
+fi

@@ -68,8 +68,14 @@ if [[ ! -r "$SPUMA_BASHRC" ]]; then
     exit 1
 fi
 
-# SPUMA is loaded only inside the solver subprocess; all commands above ran on CPU.
-stdbuf -o0 -e0 bash -c '
+# SPUMA is loaded inside a clean environment so CPU OpenFOAM env vars/LD_LIBRARY_PATH cannot collide.
+stdbuf -o0 -e0 env -i \
+    HOME="$HOME" \
+    USER="${USER:-$(id -un)}" \
+    PATH="/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    TERM="${TERM:-xterm-256color}" \
+    ${CUDA_VISIBLE_DEVICES:+CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"} \
+    bash -c '
     source "$1" || exit
     command -v simpleFoam >/dev/null 2>&1 || exit 127
     exec simpleFoam -pool fixedSizeMemoryPool -poolSize "$2"

@@ -80,3 +80,14 @@
 - **`system/blockMeshDict`**: Reduced domain from `y = [-240, +90] m`, `R_outer = 180 m` to `y = [-130, +60] m` (`~0.95R` upstream, `~2.06R` downstream covering ~2 rotor turns) and `R_outer = 130 m` (`~2.06R`), reducing background `blockMesh` cells from `192,000` to `131,040` while keeping `1 m` resolution across the rotor disc (`r = 1.55..65.55 m`, `y = -10..+10 m`).
 - **`system/snappyHexMeshDict` & `system/topoSetDict`**: Updated `rotatingZoneCylinder` / `cylinderToCell` to `(0 -130 0)..(0 60 0)` and `locationInMesh` to `(20 -30 20)`.
 - **`README.md`**: Updated domain dimensions in the sign-convention table.
+
+### Update: Off-Grid `locationInMesh` to Fix Parallel `snappyHexMesh` Walk
+- **`system/snappyHexMeshDict`**: Changed `locationInMesh` from `(20 -30 20)` to `(17.37 -25.43 23.19)` so it cannot land on a refined cell face or MPI processor boundary after shell-refinement load balancing (`Point (20 -30 20) is not inside the mesh` error in `log.snappyHexMesh`).
+
+### Update: Isolate SPUMA Solver Environment in `Allrun`
+- **`Allrun`**: Wrapped the SPUMA `simpleFoam` invocation in `env -i` (preserving `HOME`, `USER`, `TERM`, standard `PATH` + `/usr/local/cuda/bin`, and optional `CUDA_VISIBLE_DEVICES`) so CPU OpenFOAM v2412 `LD_LIBRARY_PATH` / `WM_*` / `FOAM_*` variables from the parent shell do not leak into SPUMA and cause an immediate segfault.
+
+### Update: Added ParaView Diagnostic Script
+- **`view_blade_diagnosis.py`** & **`a.foam`**: Added a ParaView Python script (`pf5 --script=view_blade_diagnosis.py`) that loads `a.foam` at the latest timestep, extracts the 3D `blade` surface colored by `p`, adds spanwise `Z`-slices at `z = 10.5, 20.3, 35.0, 50.0 m` colored by `|U|`, and displays an on-screen summary of the measured twist/camber geometry.
+- **`view_diagnosis.sh`**: Added launcher calling `/opt/paraview-5.13.1-MPI/bin/paraview --script=view_blade_diagnosis.py` directly (since `pf5` passes `a.foam` as a positional argument, which conflicts with `--script`).
+- **`view_blade_diagnosis.py`**: Added `Wake_Region (y<=25m)` → `Q_Gradient` (`ComputeQCriterion=1`) → `Q_PointData` → `Q_Criterion (Q=0.05)` contour colored by `|U|`.
