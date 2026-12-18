@@ -100,3 +100,6 @@
 - **`system/snappyHexMeshDict` & `system/topoSetDict`**: Updated `rotatingZoneCylinder` / `cylinderToCell` bounds to `(0 -60 0)..(0 130 0)` (`radius 70`) and set off-grid `locationInMesh` to `(17.37 25.43 23.19)`.
 - **`0/U`**: Updated `internalField` and `inlet` `fixedValue` to `uniform (0 11.4 0)`.
 - **`README.md`**: Updated blade geometry summary, `+Y` wind sign conventions, and run directory/script paths.
+
+### Update: Fix `stdbuf` Placement in `Allrun`
+- **`Allrun`**: Moved `stdbuf -o0 -e0` inside `bash -c` (`exec stdbuf -o0 -e0 simpleFoam ...`) so `env -i` does not strip `LD_PRELOAD` and `log.simpleFoam` is flushed unbuffered.

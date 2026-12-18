@@ -69,7 +69,8 @@ if [[ ! -r "$SPUMA_BASHRC" ]]; then
 fi
 
 # SPUMA is loaded inside a clean environment so CPU OpenFOAM env vars/LD_LIBRARY_PATH cannot collide.
-stdbuf -o0 -e0 env -i \
+# Run stdbuf inside bash -c so env -i does not strip LD_PRELOAD.
+env -i \
     HOME="$HOME" \
     USER="${USER:-$(id -un)}" \
     PATH="/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
@@ -78,7 +79,7 @@ stdbuf -o0 -e0 env -i \
     bash -c '
     source "$1" || exit
     command -v simpleFoam >/dev/null 2>&1 || exit 127
-    exec simpleFoam -pool fixedSizeMemoryPool -poolSize "$2"
+    exec stdbuf -o0 -e0 simpleFoam -pool fixedSizeMemoryPool -poolSize "$2"
 ' _ "$SPUMA_BASHRC" "$SPUMA_POOL_GB" 2>&1 | tee log.simpleFoam
 if (( PIPESTATUS[0] != 0 )); then
     echo "SPUMA simpleFoam run failed." >&2
