@@ -30,8 +30,8 @@ geometry
     rotatingZoneCylinder
     {
         type            searchableCylinder;
-        point1          (0 -130 0);
-        point2          (0 60 0);
+        point1          (0 -60 0);
+        point2          (0 130 0);
         radius          70;
     }
 }
@@ -75,7 +75,7 @@ castellatedMeshControls
         }
     }
 
-    locationInMesh  (17.37 -25.43 23.19);
+    locationInMesh  (17.37 25.43 23.19);
     allowFreeStandingZoneFaces true;
 }
 

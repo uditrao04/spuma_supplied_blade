@@ -22,8 +22,8 @@ actions
         type    cellZoneSet;
         action  new;
         source  cylinderToCell;
-        p1      (0 -130 0);
-        p2      (0 60 0);
+        p1      (0 -60 0);
+        p2      (0 130 0);
         radius  70;
     }
 );

@@ -33,7 +33,7 @@ OFFICIAL_STATIONS = (
     (56.1667, 2.313, 0.863, 0.1800),   # Node 15: NACA64_A17
     (58.9000, 2.086, 0.370, 0.1800),   # Node 16: NACA64_A17
     (61.6333, 1.419, 0.106, 0.1800),   # Node 17: NACA64_A17
-    (63.0000, 1.419, 0.106, 0.1800),   # Blade tip (Node 17 extension)
+    (63.0000, 0.700, 0.106, 0.1800),   # Tapered tip at r=63.00 m (continuing Node 16->17 slope)
 )
 
 # Normalized span locations for 6-parameter DOE control (root fixed, inboard, midspan, tip).
@@ -127,8 +127,9 @@ def _blend_circular_and_airfoil(x_samples, chord, thickness_ratio):
         ht = (1.0 - circle_blend) * naca_half_t + circle_blend * ellipse_half_t
         half_thickness.append(max(ht, 0.002 * chord * x if x > 0 else 0.0))
 
-    # Pitch axis at 35% chord (LE at -0.35c, TE at +0.65c).
-    x_coords = [(x - 0.35) * chord for x in x_samples]
+    # Blend pitch axis smoothly from 0.50c (concentric circular root) to 0.35c (airfoil).
+    pitch_axis_x = 0.35 + 0.15 * circle_blend
+    x_coords = [(x - pitch_axis_x) * chord for x in x_samples]
     upper_y = [camber_line[i] * chord + half_thickness[i] for i in range(len(x_samples))]
     lower_y = [camber_line[i] * chord - half_thickness[i] for i in range(len(x_samples))]
     return x_coords, upper_y, lower_y

@@ -94,3 +94,9 @@
 
 ### Update: Official OpenFOAM Tutorial Formatting
 - Reformatted all files in `0/` (`U`, `p`, `k`, `omega`, `nut`), `constant/` (`MRFProperties`, `transportProperties`, `turbulenceProperties`), and `system/` (`blockMeshDict`, `controlDict`, `createPatchDict`, `decomposeParDict`, `fvOptions`, `fvSchemes`, `fvSolution`, `meshQualityDict`, `snappyHexMeshDict`, `surfaceFeatureExtractDict`, `topoSetDict`) to standard OpenFOAM v2412 tutorial layout (`// * * *` divider, column-aligned multi-line blocks, `// ***` footer) with no functional changes.
+
+### Update: Flipped Domain & Inflow to `+Y` Wind for Positive-Twist NREL 5-MW Blade
+- **`system/blockMeshDict`**: Flipped axial domain to `inlet` at `y = -60 m` (`~0.95R` upstream) and `outlet` at `y = +130 m` (`~2.06R` downstream wake) with `R_outer = 130 m` and reversed axial `simpleGrading` (`18` cells `0.2` over `[-60, -10]`, `20` uniform over `[-10, +10]`, `40` cells `5` over `[+10, +130]`), keeping all hex blocks right-handed and swapping `inlet`/`outlet` patch faces accordingly.
+- **`system/snappyHexMeshDict` & `system/topoSetDict`**: Updated `rotatingZoneCylinder` / `cylinderToCell` bounds to `(0 -60 0)..(0 130 0)` (`radius 70`) and set off-grid `locationInMesh` to `(17.37 25.43 23.19)`.
+- **`0/U`**: Updated `internalField` and `inlet` `fixedValue` to `uniform (0 11.4 0)`.
+- **`README.md`**: Updated blade geometry summary, `+Y` wind sign conventions, and run directory/script paths.
