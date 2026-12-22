@@ -103,3 +103,7 @@
 
 ### Update: Fix `stdbuf` Placement in `Allrun`
 - **`Allrun`**: Moved `stdbuf -o0 -e0` inside `bash -c` (`exec stdbuf -o0 -e0 simpleFoam ...`) so `env -i` does not strip `LD_PRELOAD` and `log.simpleFoam` is flushed unbuffered.
+
+### Update: Dec 18 `+Y` Wind Run & `Allrun` Default Pool Fix
+- **Dec 18 `simpleFoam` run (`t = 1000`, `ClockTime = 1905 s`, `2.07 / 3.76 GB` VRAM)**: Residuals converged (`Ux = 4.23e-6`, `Uy = 1.20e-5`, `Uz = 1.95e-5`, `p = 2.47e-4`, `k = 5.33e-7`, `omega = 3.45e-8`). Observed loads: `My = +1.963e+05 N·m`, 3-bladed `T = 496.0 kN`, `Q = 0.589 MN·m`, `P = -0.7464 MW`, `Cp = -0.06596`. Spanwise `blade.vtp` integration showed positive driving torque over `z = 5..40 m` (`My = -313 kN·m`) offset by outboard drag over `z = 40..63 m` (`My = +517 kN·m`).
+- **`Allrun`**: Changed default `SPUMA_POOL_GB` from `4` to `3.5` and removed `stdbuf -o0 -e0` (`LD_PRELOAD`) from the SPUMA `simpleFoam` invocation.

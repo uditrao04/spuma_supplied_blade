@@ -6,7 +6,7 @@ PROJECT_DIR="$(cd -- "$CASE_DIR/.." && pwd)"
 cd "$CASE_DIR"
 
 MESH_CORES="${MESH_CORES:-8}"
-SPUMA_POOL_GB="${SPUMA_POOL_GB:-4}"
+SPUMA_POOL_GB="${SPUMA_POOL_GB:-3.5}"
 SPUMA_BASHRC="${SPUMA_BASHRC:-$HOME/spuma/etc/bashrc}"
 
 required_commands=(python3 blockMesh surfaceFeatureExtract decomposePar snappyHexMesh reconstructParMesh createPatch topoSet checkMesh foamToVTK mpirun tee)
@@ -69,7 +69,6 @@ if [[ ! -r "$SPUMA_BASHRC" ]]; then
 fi
 
 # SPUMA is loaded inside a clean environment so CPU OpenFOAM env vars/LD_LIBRARY_PATH cannot collide.
-# Run stdbuf inside bash -c so env -i does not strip LD_PRELOAD.
 env -i \
     HOME="$HOME" \
     USER="${USER:-$(id -un)}" \
@@ -79,7 +78,7 @@ env -i \
     bash -c '
     source "$1" || exit
     command -v simpleFoam >/dev/null 2>&1 || exit 127
-    exec stdbuf -o0 -e0 simpleFoam -pool fixedSizeMemoryPool -poolSize "$2"
+    exec simpleFoam -pool fixedSizeMemoryPool -poolSize "$2"
 ' _ "$SPUMA_BASHRC" "$SPUMA_POOL_GB" 2>&1 | tee log.simpleFoam
 if (( PIPESTATUS[0] != 0 )); then
     echo "SPUMA simpleFoam run failed." >&2
