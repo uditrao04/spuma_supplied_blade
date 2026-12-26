@@ -26,19 +26,32 @@ compute_mrf_cp() {
         return 0
     fi
 
-    local omega u_inf fy_1blade
+    local omega u_inf axis_vector axis_x axis_y axis_z axis_component force_component moment_component axis_name force_axis_value max_time
     omega=$(awk '/^[[:space:]]*omega[[:space:]]+/ { gsub(/;/, "", $2); print $2; exit }' "$mrf_file")
-    u_inf=$(awk '/internalField[[:space:]]+uniform/ { gsub(/[();]/, "", $4); v = ($4 < 0) ? -$4 : $4; print v; exit }' "$u_file")
-    fy_1blade=0
+    axis_vector=$(awk '/^[[:space:]]*axis[[:space:]]*\(/ { gsub(/[();]/, "", $2); gsub(/[();]/, "", $3); gsub(/[();]/, "", $4); print $2, $3, $4; exit }' "$mrf_file")
+    read -r axis_x axis_y axis_z <<<"$axis_vector"
+    axis_x="${axis_x:-0}"; axis_y="${axis_y:-0}"; axis_z="${axis_z:-0}"
+    # Select the coordinate aligned with the configured rotor axis.
+    axis_component=0; force_component=4; moment_component=4; axis_name=Z
+    if awk -v x="$axis_x" 'BEGIN { exit !(x*x >= 0.999) }'; then
+        axis_component="$axis_x"; force_component=2; moment_component=2; axis_name=X
+    elif awk -v y="$axis_y" 'BEGIN { exit !(y*y >= 0.999) }'; then
+        axis_component="$axis_y"; force_component=3; moment_component=3; axis_name=Y
+    else
+        axis_component="$axis_z"
+    fi
+    u_inf=$(awk '/internalField[[:space:]]+uniform/ { x=$3; y=$4; z=$5; gsub(/[();]/,"",x); gsub(/[();]/,"",y); gsub(/[();]/,"",z); printf "%.10g", sqrt(x*x+y*y+z*z); exit }' "$u_file")
+    max_time="${EXTRACT_MAX_TIME:-}"
+    force_axis_value=0
     if [[ -f "$force_file" ]]; then
-        fy_1blade=$(awk '!/^[[:space:]]*#/ && NF >= 4 { fy = $3 } END { if (fy != "") print fy; else print 0 }' "$force_file")
+        force_axis_value=$(awk -v fc="$force_component" -v lim="$max_time" '!/^[[:space:]]*#/ && NF >= fc && (lim == "" || $1 <= lim) { f=$(fc) } END { if (f != "") print f; else print 0 }' "$force_file")
     fi
     omega="${omega:--1.267109}"
     u_inf="${u_inf:-11.4}"
 
-    awk -v name="$case_label" -v rho="$RHO" -v r="$RADIUS" -v omega="$omega" -v u="$u_inf" -v fy="$fy_1blade" '
-        !/^[[:space:]]*#/ && NF >= 4 {
-            t = $1; mx = $2; my = $3; mz = $4
+    awk -v name="$case_label" -v rho="$RHO" -v r="$RADIUS" -v omega="$omega" -v u="$u_inf" -v ax="$axis_component" -v mc="$moment_component" -v f="$force_axis_value" -v axis="$axis_name" -v lim="$max_time" '
+        !/^[[:space:]]*#/ && NF >= 4 && (lim == "" || $1 <= lim) {
+            t = $1; m = $(mc)
         }
         END {
             if (t == "") {
@@ -48,17 +61,20 @@ compute_mrf_cp() {
             pi = atan2(0, -1)
             area = pi * r * r
             p_avail = 0.5 * rho * area * u * u * u
-            p_rotor = 3.0 * my * omega
-            q_rotor = 3.0 * ((my < 0) ? -my : my)
-            t_rotor = 3.0 * ((fy < 0) ? -fy : fy)
+            p_rotor = 3.0 * m * ax * omega
+            q_rotor = 3.0 * ((m < 0) ? -m : m)
+            t_rotor = 3.0 * ((f < 0) ? -f : f)
             cp = p_rotor / p_avail
-            printf "[%s] t=%g  omega=%.6f rad/s  U=%.2f m/s  My=%.3e N.m  T=%.1f kN  Q=%.3f MN.m  P=%.4f MW  Cp=%.5f\n",
-                name, t, omega, u, my, t_rotor / 1e3, q_rotor / 1e6, p_rotor / 1e6, cp
+            printf "[%s] t=%g  axis=%s  omega=%.6f rad/s  U=%.2f m/s  M%s=%.3e N.m  T=%.1f kN  Q=%.3f MN.m  P=%.4f MW  Cp=%.5f\n",
+                name, t, axis, omega, u, axis, m, t_rotor / 1e3, q_rotor / 1e6, p_rotor / 1e6, cp
             if (cp < 0) {
                 print "  Note: Cp < 0 indicates My opposes omega (stall/upwind diffusion or pre-fix orientation)."
             }
         }
     ' "$moment_file"
+    if [[ -f "$case_dir/log.simpleFoam" ]] && grep -Eqi 'FOAM FATAL|nan' "$case_dir/log.simpleFoam"; then
+        echo "  Warning: solver log contains NaN/fatal errors; extracted loads are not valid."
+    fi
 }
 
 compute_static_pseudo_cp() {

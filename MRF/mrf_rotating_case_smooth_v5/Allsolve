@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+cd "${0%/*}" || exit
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+
+if [ -f log.simpleFoam ] && tail -n 5 log.simpleFoam | grep -q "^End"; then
+    echo "simpleFoam already completed on $PWD"
+elif [ -f log.simpleFoam ]; then
+    runApplication -a simpleFoam -pool fixedSizeMemoryPool -poolSize 3
+else
+    restore0Dir
+    runApplication simpleFoam -pool fixedSizeMemoryPool -poolSize 3
+fi
+
+#------------------------------------------------------------------------------

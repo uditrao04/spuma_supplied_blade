@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+cd "${0%/*}" || exit
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+
+runApplication blockMesh
+runApplication surfaceFeatureExtract
+runApplication decomposePar -force -no-fields
+runParallel snappyHexMesh -overwrite
+runParallel checkMesh -constant
+runApplication reconstructParMesh -constant
+rm -rf processor*
+runApplication createPatch -overwrite
+runApplication topoSet
+
+#------------------------------------------------------------------------------

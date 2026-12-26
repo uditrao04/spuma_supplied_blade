@@ -1,29 +1,21 @@
 # Run Commands
 
-Load CPU OpenFOAM v2412 in your shell first, then run:
+## Active Case (`MRF/mrf_rotating_case_smooth_v5`)
 
-## 1. Generate the Official NREL 5-MW Blade STL
+```sh
+cd ~/Documents/RunOF/CodexRun/spuma_supplied_blade/MRF/mrf_rotating_case_smooth_v5
 
-```bash
-cd ~/Documents/RunOF/CodexRun/spuma_supplied_blade
-python3 generate_nrel5mw_blade.py
+# With CPU OpenFOAM v2412 loaded:
+./Allclean
+./Allmesh
+
+# With SPUMA loaded:
+./Allsolve
 ```
 
-## 2. Clean, Mesh, and Solve (`MRF/mrf_rotating_case_smooth`)
+## Post-Process
 
-```bash
-cd ~/Documents/RunOF/CodexRun/spuma_supplied_blade/MRF/mrf_rotating_case_smooth
-./Allclean && MESH_CORES=8 SPUMA_POOL_GB=4 ./Allrun
-```
-
-## 3. Post-Process & Visualize
-
-```bash
-# Extract Cp, torque, thrust, and power
+```sh
 cd ~/Documents/RunOF/CodexRun/spuma_supplied_blade
 ./extract_cp.sh
-
-# Open ParaView diagnostic view (blade pressure, Z-slices, Q-criterion)
-cd ~/Documents/RunOF/CodexRun/spuma_supplied_blade/MRF/mrf_rotating_case_smooth
-./view_diagnosis.sh
 ```
